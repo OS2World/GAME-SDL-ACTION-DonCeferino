@@ -23,7 +23,11 @@
  */
 
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "menu.h"
 #include "mundo.h"
 #include "grafico.h"
@@ -48,7 +52,7 @@ menu :: ~menu(void)
 	for (i = 0; i < 3; i ++)
 		delete simple_sprite [i];
 	
-	SDL_FreeSurface (fondo);
+	SDL_DestroySurface (fondo);
 }
 
 
@@ -66,7 +70,7 @@ int menu :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_screen)
 	modo_video = _modo_video;
 	screen = _screen;
 
-	fondo = SDL_ConvertSurface(_screen, _screen->format, 0);
+	fondo = SDL_ConvertSurface(_screen, _screen->format);
 
 	if (fondo == NULL)
 	{
@@ -289,15 +293,15 @@ void menu :: pausar(void)
 
 bool menu :: shot(void)
 {
-    return tecla[K(SDLK_RETURN)] or tecla[K(SDLK_SPACE)] or tecla[K(SDLK_x)] or tecla[K(SDLK_2)];
+    return tecla[K(SDLK_RETURN)] or tecla[K(SDLK_SPACE)] or tecla[K(SDLK_X)] or tecla[K(SDLK_2)];
 }
 
 bool menu :: up(void)
 {
-    return tecla[K(SDLK_UP)] or tecla[K(SDLK_k)] or tecla[K(SDLK_w)];
+    return tecla[K(SDLK_UP)] or tecla[K(SDLK_K)] or tecla[K(SDLK_W)];
 }
 
 bool menu :: down(void)
 {
-    return tecla[K(SDLK_DOWN)] or tecla[K(SDLK_j)] or tecla[K(SDLK_s)];
+    return tecla[K(SDLK_DOWN)] or tecla[K(SDLK_J)] or tecla[K(SDLK_S)];
 }

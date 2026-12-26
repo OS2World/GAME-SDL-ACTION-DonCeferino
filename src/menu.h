@@ -24,7 +24,11 @@
 #ifndef _MENU_H
 #define _MENU_H
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <stdlib.h>
 #include "escena.h"
 #include "grafico.h"
@@ -47,7 +51,7 @@ class menu : public escena
 
 	
 	private:
-                const Uint8 *tecla;
+                const bool *tecla;
 		SDL_Surface *screen;
 		SDL_Surface *fondo;
 		SDL_Rect rect_actual[200];

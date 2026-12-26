@@ -23,7 +23,11 @@
  */
 
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "libgrafico.h"
 #include "utils.h"
 #include "int.h"

@@ -24,7 +24,11 @@
 
 
 #include <stdio.h>
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "utils.h"
 #include <stdlib.h>
 #include <string.h>
@@ -131,7 +135,7 @@ void copiar_rectangulos(SDL_Rect *destino, int *dest_lim, SDL_Rect *fuente, int 
  */
 Uint32 get_pixel(SDL_Surface *_ima, int x, int y)
 {
-	int bpp = _ima->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(_ima->format);
 	Uint8 *p= (Uint8 *) _ima->pixels + y*_ima->pitch + x*bpp;
 
 	switch (bpp)
@@ -166,7 +170,7 @@ Uint32 get_pixel(SDL_Surface *_ima, int x, int y)
  */
 void put_pixel(SDL_Surface *_ima, int x, int y, Uint32 pixel)
 {
-	int bpp = _ima->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(_ima->format);
 	Uint8 *p = (Uint8 *)_ima->pixels + y * _ima->pitch + x*bpp;
 
 	switch (bpp)
@@ -206,12 +210,12 @@ void put_pixel(SDL_Surface *_ima, int x, int y, Uint32 pixel)
  */
 void obtener_componentes(SDL_Surface *ima, Uint8 *r, Uint8 *g, Uint8 *b, Uint8 *a, int x, int y)
 {
-	Uint8 *buffer = (Uint8*) ima->pixels + ima->pitch*y + x*ima->format->BytesPerPixel;
+	Uint8 *buffer = (Uint8*) ima->pixels + ima->pitch*y + x*SDL_BYTESPERPIXEL(ima->format);
 	Uint32 *p;
 
 	p = (Uint32*) buffer;
 	
-	SDL_GetRGBA(*p, ima->format, r, g, b, a);
+	SDL_GetRGBA(*p, SDL_GetPixelFormatDetails(ima->format), SDL_GetSurfacePalette(ima), r, g, b, a);
 }
 
 
@@ -225,7 +229,7 @@ SDL_Surface *reescalar_mitad(SDL_Surface *ima)
 {
 	SDL_Surface *ima2;
 
-	ima2 = SDL_CreateRGBSurface(0, ima->w/2, ima->h/2, ima->format->BitsPerPixel, ima->format->Rmask, ima->format->Gmask, ima->format->Bmask, ima->format->Amask);
+	ima2 = SDL_CreateSurface(ima->w/2, ima->h/2, ima->format);
 
 	if (ima2==NULL)
 	{
@@ -277,14 +281,14 @@ SDL_Surface *reescalar_mitad(SDL_Surface *ima)
 			b = (Uint8) (b_aux/4);
 			a = (Uint8) (a_aux/4);
 
-			put_pixel(ima2, i, j, SDL_MapRGBA(ima->format, r, g, b, a));
+			put_pixel(ima2, i, j, SDL_MapSurfaceRGBA(ima, r, g, b, a));
 		}
 	}
 	
 	SDL_UnlockSurface(ima);
 	SDL_UnlockSurface(ima2);
 
-	SDL_FreeSurface(ima);	
+	SDL_DestroySurface(ima);	
 
 	return ima2;
 }

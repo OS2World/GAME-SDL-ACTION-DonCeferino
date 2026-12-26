@@ -23,7 +23,11 @@
  */
 
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -45,7 +49,7 @@ marcas :: marcas(void)
 
 marcas :: ~marcas(void)
 {
-	SDL_FreeSurface(fondo);
+	SDL_DestroySurface(fondo);
 }
 
 /*!
@@ -59,7 +63,7 @@ int marcas :: iniciar(class mundo *_pmundo, int _mvideo, SDL_Surface *_screen)
 	modo_video = _mvideo;
 	screen = _screen;
 
-	fondo = SDL_ConvertSurface(screen, screen->format, 0);
+	fondo = SDL_ConvertSurface(screen, screen->format);
 
 	if (fondo == NULL)
 	{
@@ -81,7 +85,7 @@ int marcas :: iniciar(class mundo *_pmundo, int _mvideo, SDL_Surface *_screen)
  */
 void marcas :: actualizar(void)
 {
-	const Uint8 *tecla;
+	const bool *tecla;
 	
 	tecla = SDL_GetKeyboardState(NULL);
 

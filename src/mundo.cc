@@ -21,13 +21,19 @@
  */
 
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include "mundo.h"
 #include "sdl2_compat.h"
+#include "sdl3_window_compat.h"
+#include "sdl3_render_compat.h"
 #include "utils.h"
 #include "opciones.h"
 #include "int.h"
@@ -57,7 +63,7 @@ int mundo :: iniciar (void)
 
 	printf(_("+ Starting the SDL library:"));
 
-	if (SDL_Init(SDL_INIT_VIDEO))
+	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		imprimir_error();
 		printf("error: %s\n", SDL_GetError());
@@ -73,30 +79,26 @@ int mundo :: iniciar (void)
 
 	winFlags = SDL_WINDOW_RESIZABLE;
 	if (opciones.pantalla_completa)
-		winFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
+		winFlags |= SDL_WINDOW_FULLSCREEN;
 
-	g_window = SDL_CreateWindow("Don Ceferino Hazana - ver " VERSION,
-		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		winW, winH, winFlags);
+	g_window = CompatCreateWindow("Don Ceferino Hazana - ver " VERSION,
+		winW, winH, 0, winFlags);
 	if (!g_window)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
-	if (!g_renderer)
-		g_renderer = SDL_CreateRenderer(g_window, -1, 0);
+	g_renderer = CompatCreateRenderer(g_window);
 	if (!g_renderer)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	SDL_RenderSetLogicalSize(g_renderer, screenW, screenH);
+	SDL_SetRenderLogicalPresentation(g_renderer, screenW, screenH, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
-	screen = SDL_CreateRGBSurface(0, screenW, screenH, 32,
-		0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+	screen = SDL_CreateSurface(screenW, screenH, SDL_PIXELFORMAT_ARGB8888);
 	if (!screen)
 	{
 		printf("error: %s\n", SDL_GetError());
@@ -106,6 +108,7 @@ int mundo :: iniciar (void)
 	g_screen_texture = SDL_CreateTexture(g_renderer,
 		SDL_PIXELFORMAT_ARGB8888,
 		SDL_TEXTUREACCESS_STREAMING, screenW, screenH);
+	SDL_SetTextureBlendMode(g_screen_texture, SDL_BLENDMODE_NONE);
 	if (!g_screen_texture)
 	{
 		printf("error: %s\n", SDL_GetError());
@@ -116,12 +119,12 @@ int mundo :: iniciar (void)
 
 	ico = IMG_Load (DATADIR "/ima/icono.png");
 
-	SDL_ShowCursor(SDL_DISABLE);
+	SDL_HideCursor();
 
 	if (ico)
 	{
 		SDL_SetWindowIcon(g_window, ico);
-		SDL_FreeSurface(ico);
+		SDL_DestroySurface(ico);
 	}
 
 	imprimir_cargando();
@@ -207,22 +210,22 @@ int mundo :: procesar_eventos(SDL_Event *evento)
 	{
 		switch (evento->type)
 		{
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				return 1;
 				break;
 
-			case SDL_KEYDOWN:
+			case SDL_EVENT_KEY_DOWN:
 
 				/* Ctrl+X: exit immediately */
-				if (evento->key.keysym.sym == SDLK_x &&
-					(evento->key.keysym.mod & KMOD_CTRL))
+				if (evento->key.key == SDLK_X &&
+					(evento->key.mod & SDL_KMOD_CTRL))
 				{
 					return 1;
 				}
 
 				/* Alt+Enter: toggle fullscreen */
-				if (evento->key.keysym.sym == SDLK_RETURN &&
-					(evento->key.keysym.mod & KMOD_ALT))
+				if (evento->key.key == SDLK_RETURN &&
+					(evento->key.mod & SDL_KMOD_ALT))
 				{
 					Ceferino_ToggleFullscreen();
 					reiniciar_reloj();
@@ -231,7 +234,7 @@ int mundo :: procesar_eventos(SDL_Event *evento)
 
 				if (leer_teclas)
 				{
-					if (evento->key.keysym.sym == SDLK_f)
+					if (evento->key.key == SDLK_F)
 					{
 						Ceferino_ToggleFullscreen();
 						reiniciar_reloj();
@@ -239,8 +242,8 @@ int mundo :: procesar_eventos(SDL_Event *evento)
 				}
 				break;
 
-			case SDL_WINDOWEVENT:
-				if (evento->window.event == SDL_WINDOWEVENT_FOCUS_LOST)
+			case SDL_EVENT_WINDOW_FOCUS_LOST:
+				
 				{
 					if (actual)
 						actual->pausar();
@@ -269,7 +272,7 @@ void mundo :: eliminar(void)
 	if (actual)
 		delete actual;
 
-	SDL_FreeSurface(screen);
+	SDL_DestroySurface(screen);
 	SDL_DestroyTexture(g_screen_texture);
 	SDL_DestroyRenderer(g_renderer);
 	SDL_DestroyWindow(g_window);
@@ -441,7 +444,7 @@ void mundo :: imprimir_cargando (void)
 	if (ima)
 	{
 		SDL_BlitSurface(ima, NULL, screen, NULL);
-		SDL_FreeSurface(ima);
+		SDL_DestroySurface(ima);
 		Ceferino_Flip(screen);
 	}
 	else

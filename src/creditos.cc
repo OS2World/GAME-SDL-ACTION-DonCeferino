@@ -27,7 +27,11 @@
 enum {INICIAL, WEB, GPL};
 
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <string.h>
 
 #include "menu.h"
@@ -54,7 +58,7 @@ creditos :: creditos(void)
 
 creditos :: ~creditos(void)
 {
-	SDL_FreeSurface(fondo);
+	SDL_DestroySurface(fondo);
 }
 
 /*!
@@ -70,7 +74,7 @@ int creditos :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_scr
 	modo_video = _modo_video;
 	screen = _screen;
 
-	fondo = SDL_ConvertSurface(screen, screen->format, 0);
+	fondo = SDL_ConvertSurface(screen, screen->format);
 
 	if (fondo == NULL)
 	{
@@ -94,7 +98,7 @@ int creditos :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_scr
  */
 void creditos :: actualizar(void)
 {
-	const Uint8 *tecla;
+	const bool *tecla;
 	
 	tecla = SDL_GetKeyboardState(NULL);
 

@@ -22,7 +22,11 @@
  * 
  */
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <string.h>
 
 #include "menu.h"
@@ -41,7 +45,7 @@ opciones :: opciones (void)
 
 opciones :: ~opciones (void)
 {
-	SDL_FreeSurface(fondo);
+	SDL_DestroySurface(fondo);
 }
 
 /*!
@@ -57,7 +61,7 @@ int opciones :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_scr
 	modo_video = _modo_video;
 	screen = _screen;
 
-	fondo = SDL_ConvertSurface(screen, screen->format, 0);
+	fondo = SDL_ConvertSurface(screen, screen->format);
 
 	if (fondo == NULL)
 	{
@@ -85,7 +89,7 @@ int opciones :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_scr
  */
 void opciones :: actualizar(void)
 {
-	const Uint8 *tecla;
+	const bool *tecla;
 	
 	tecla = SDL_GetKeyboardState(NULL);
 

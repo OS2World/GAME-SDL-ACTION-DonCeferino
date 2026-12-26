@@ -23,8 +23,12 @@
  */
 
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <string.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -32,6 +36,8 @@
 #include "main_ed.h"
 #include "utils.h"
 #include "sdl2_compat.h"
+#include "sdl3_window_compat.h"
+#include "sdl3_render_compat.h"
 
 
 /*!
@@ -69,15 +75,15 @@ int main (int argc, char * argv [])
 	{
 		while (SDL_PollEvent(&evento))
 		{
-			if (evento.type == SDL_QUIT)
+			if (evento.type == SDL_EVENT_QUIT)
 				salir=1;
 			
-			if (evento.type == SDL_KEYDOWN)
+			if (evento.type == SDL_EVENT_KEY_DOWN)
 			{
-				if (evento.key.keysym.sym == SDLK_q || evento.key.keysym.sym == SDLK_ESCAPE)
+				if (evento.key.key == SDLK_Q || evento.key.key == SDLK_ESCAPE)
 					salir=1;
 
-				if (evento.key.keysym.sym == SDLK_f)
+				if (evento.key.key == SDLK_F)
 					Ceferino_ToggleFullscreen();
 			}
 		}
@@ -87,7 +93,7 @@ int main (int argc, char * argv [])
 
 	guardar_nivel(mapa, arch, barra.nivel);
 	fclose(arch);
-	SDL_FreeSurface(screen);
+	SDL_DestroySurface(screen);
 	SDL_DestroyTexture(g_screen_texture);
 	SDL_DestroyRenderer(g_renderer);
 	SDL_DestroyWindow(g_window);
@@ -109,35 +115,30 @@ int iniciar(SDL_Surface **screen, FILE **arch)
 	char tmp[1024];
 	char tmp_original[1024] = DATADIR "/levels/base.map";
 	
-	if (SDL_Init(SDL_INIT_VIDEO))
+	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	g_window = SDL_CreateWindow(
-		"Editor de niveles - Don Ceferino Hazana",
-		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		640, 480, SDL_WINDOW_RESIZABLE);
+	g_window = CompatCreateWindow("Editor de niveles - Don Ceferino Hazana",
+		640, 480, 0, SDL_WINDOW_RESIZABLE);
 	if (!g_window)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
-	if (!g_renderer)
-		g_renderer = SDL_CreateRenderer(g_window, -1, 0);
+	g_renderer = CompatCreateRenderer(g_window);
 	if (!g_renderer)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	SDL_RenderSetLogicalSize(g_renderer, 640, 480);
+	SDL_SetRenderLogicalPresentation(g_renderer, 640, 480, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
-	*screen = SDL_CreateRGBSurface(0, 640, 480, 32,
-		0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+	*screen = SDL_CreateSurface(640, 480, SDL_PIXELFORMAT_ARGB8888);
 	if (!*screen)
 	{
 		printf("error: %s\n", SDL_GetError());
@@ -146,13 +147,14 @@ int iniciar(SDL_Surface **screen, FILE **arch)
 
 	g_screen_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ARGB8888,
 		SDL_TEXTUREACCESS_STREAMING, 640, 480);
+	SDL_SetTextureBlendMode(g_screen_texture, SDL_BLENDMODE_NONE);
 	if (!g_screen_texture)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	SDL_ShowCursor(SDL_DISABLE);
+	SDL_HideCursor();
 
 #if defined(__OS2__)
 	ceferino_config_path(tmp, sizeof(tmp), "ceferinoniveles.map");
@@ -200,7 +202,7 @@ void imprimir_barra(SDL_Surface *screen, grafico *bloques, grafico *panel, struc
 	int i;
 	int x;
 
-	SDL_FillRect(screen, &rect, SDL_MapRGB(screen->format, 120, 120, 120));
+	SDL_FillSurfaceRect(screen, &rect, SDL_MapSurfaceRGB(screen, 120, 120, 120));
 
 	panel->imprimir(19, screen, &tmp, 0, 480-32, 1);
 	panel->imprimir((barra->nivel)/10+20, screen, &tmp, 32, 480-32, 1);
@@ -284,7 +286,7 @@ void imprimir_bloque(SDL_Surface *screen, grafico *graficos, int f, int c, int i
 	tmp.x = c*32;
 	tmp.y = f*32;
 	tmp.w = tmp.h = 32;
-	SDL_FillRect(screen, &tmp, SDL_MapRGB(screen->format, 80,80,80));
+	SDL_FillSurfaceRect(screen, &tmp, SDL_MapSurfaceRGB(screen, 80,80,80));
 
 	graficos->imprimir(indice, screen, &tmp, c*32, f*32, 1);
 }
@@ -303,7 +305,7 @@ void limpiar_bloque(SDL_Surface *screen, int f, int c)
 	tmp.x = c*32;
 	tmp.y = f*32;
 	tmp.w = tmp.h = 32;
-	SDL_FillRect(screen, &tmp, SDL_MapRGB(screen->format, 80,80,80));
+	SDL_FillSurfaceRect(screen, &tmp, SDL_MapSurfaceRGB(screen, 80,80,80));
 }
 
 /*!
@@ -320,7 +322,7 @@ void imprimir_todo(SDL_Surface *screen, char mapa[][20], grafico *graficos, graf
 	int f,c;
 	SDL_Rect rect;
 	
-	SDL_FillRect(screen, NULL, SDL_MapRGB(screen->format, 80, 80, 80));
+	SDL_FillSurfaceRect(screen, NULL, SDL_MapSurfaceRGB(screen, 80, 80, 80));
 	
 	for (f=0; f<14; f++)
 	{
@@ -543,12 +545,18 @@ void ir_siguiente_nivel(char mapa[][20], FILE *arch, int *nivel)
 void actualizar_mouse(struct mouse *mouse, SDL_Surface *screen, char mapa[][20], grafico *bloques, grafico *panel, struct barra *barra, FILE *arch, int *salir)
 {
 	// actualiza el mouse
-	mouse->botones = SDL_GetMouseState(&mouse->x, &mouse->y);
+	{
+		float fx, fy;
+		mouse->botones = SDL_GetMouseState(&fx, &fy);
+		SDL_RenderCoordinatesFromWindow(g_renderer, fx, fy, &fx, &fy);
+		mouse->x = (int)fx;
+		mouse->y = (int)fy;
+	}
 
 	mouse->f = mouse->y/32;
 	mouse->c = mouse->x/32;
 
-	if (mouse->botones == SDL_BUTTON(1))
+	if (mouse->botones == SDL_BUTTON_MASK(1))
 	{
 		if (mouse->y < 480-32)
 		{
@@ -561,7 +569,7 @@ void actualizar_mouse(struct mouse *mouse, SDL_Surface *screen, char mapa[][20],
 			seleccionar_barra(screen, mouse, barra, bloques, panel, mapa, arch, salir);
 	}
 		
-	if (mouse->botones == SDL_BUTTON(3))
+	if (mouse->botones == SDL_BUTTON_MASK(3))
 	{
 		if (mouse->y < 480-32)
 			set_bloque_limpio(mouse, screen, mapa);

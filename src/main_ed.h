@@ -24,8 +24,12 @@
 #ifndef _MAIN_ED_H
 #define _MAIN_ED_H
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 
 struct mouse
 {

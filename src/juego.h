@@ -24,7 +24,11 @@
 #ifndef _JUEGO_H
 #define _JUEGO_H
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "procesos.h"
 #include "escena.h"
 #include "grafico.h"
@@ -113,7 +117,7 @@ class juego : public escena
 		int tiempo_bonus;
 
 		int proximo_pago_vida;
-		const Uint8 *tecla;
+		const bool *tecla;
 
 		// estado guarda_marca
 		char nombre[19];

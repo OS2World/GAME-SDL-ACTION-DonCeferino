@@ -23,7 +23,11 @@
  */
 
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include <string.h>
 #include <stdlib.h>
 #include <time.h>
@@ -58,7 +62,7 @@ juego :: ~juego(void)
 	delete barra;
 	procesos->eliminar_todos();
 	delete procesos;
-	SDL_FreeSurface(fondo);
+	SDL_DestroySurface(fondo);
 }
 
 /*!
@@ -76,7 +80,7 @@ int juego :: iniciar(mundo *_pmundo, int _modo_video, SDL_Surface *_screen)
 	modo_video = _modo_video;
 	screen = _screen;
 	
-	fondo = SDL_ConvertSurface(_screen, _screen->format, 0);
+	fondo = SDL_ConvertSurface(_screen, _screen->format);
 
 	if (fondo == NULL)
 	{
@@ -132,8 +136,8 @@ int juego :: avanzar_nivel(void)
 	{
 		procesos->eliminar_todos();
 	
-		SDL_FillRect(screen, NULL, 0);
-		SDL_FillRect(fondo, NULL, 0);
+		SDL_FillSurfaceRect(screen, NULL, 0);
+		SDL_FillSurfaceRect(fondo, NULL, 0);
 		Ceferino_Flip(screen);
 
 		if (es_marca(puntos))
@@ -197,10 +201,10 @@ void juego :: actualizar(void)
 
 			/* cheats */
 			
-			if (tecla[K(SDLK_j)] && tecla[K(SDLK_u)]) // (ju)mp
+			if (tecla[K(SDLK_J)] && tecla[K(SDLK_U)]) // (ju)mp
 				pasa_nivel();
 
-			if (tecla[K(SDLK_s)] && tecla[K(SDLK_j)]) // (s)uper(j)mp
+			if (tecla[K(SDLK_S)] && tecla[K(SDLK_J)]) // (s)uper(j)mp
 			{
 				procesos->eliminar_todos();
 				nivel->ir_nivel(25);
@@ -579,7 +583,7 @@ void juego :: efecto_bomba(void)
 	int tmp_contador = 0;
 	SDL_Rect rect = {0, 0, screen->w, screen->h - screen->h/15};
 
-	SDL_FillRect(screen, &rect, SDL_MapRGB(screen->format,255,255,255));
+	SDL_FillSurfaceRect(screen, &rect, SDL_MapSurfaceRGB(screen,255,255,255));
 	Ceferino_Flip(screen);
 
 	// restaura la pantalla
@@ -651,7 +655,7 @@ void juego :: jugando(void)
 	}
 
 	
-	if (tecla[K(SDLK_p)])
+	if (tecla[K(SDLK_P)])
 	{
 		cambiar_estado(PAUSA);
 		delay_tecla=20;
@@ -790,7 +794,7 @@ void juego :: detenido_por_bomba(void)
  */
 void juego :: guarda_marca(void)
 {
-	const Uint8 *key;
+	const bool *key;
 	int lim = strlen(nombre);
 
 	if (delay_tecla==0)
@@ -995,7 +999,7 @@ void juego :: salvar_marca_en_archivo(void)
  */
 void juego :: pausa(void)
 {
-	if (tecla[K(SDLK_SPACE)] || tecla[K(SDLK_z)] || tecla[K(SDLK_x)] || tecla[K(SDLK_c)] || tecla[K(SDLK_RETURN)])
+	if (tecla[K(SDLK_SPACE)] || tecla[K(SDLK_Z)] || tecla[K(SDLK_X)] || tecla[K(SDLK_C)] || tecla[K(SDLK_RETURN)])
 	{
 		reiniciar_reloj_local();
 		cambiar_estado(JUGANDO);

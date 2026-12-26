@@ -23,8 +23,12 @@
  */
 
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <string.h>
 #include "comojugar.h"
 #include "mundo.h"
@@ -44,7 +48,7 @@ comojugar :: comojugar(void)
 
 comojugar :: ~comojugar(void)
 {
-	SDL_FreeSurface(fondo);
+	SDL_DestroySurface(fondo);
 }
 
 
@@ -58,7 +62,7 @@ int comojugar :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_sc
 	SDL_Rect rect;
 	pmundo = _pmundo;
 	screen = _screen;
-	fondo = SDL_ConvertSurface(screen, screen->format, 0);
+	fondo = SDL_ConvertSurface(screen, screen->format);
 
 	pmundo->libgrafico.ima_menu->imprimir(0, fondo, &rect, 0, 0, 1);
 	pmundo->libgrafico.ima_how_to_play->imprimir(0, fondo, &rect, 0, 0, 1);
@@ -79,7 +83,7 @@ int comojugar :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_sc
  */
 void comojugar :: actualizar(void)
 {
-	const Uint8 *tecla;
+	const bool *tecla;
 
 	tecla = SDL_GetKeyboardState(NULL);
 

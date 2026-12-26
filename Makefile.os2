@@ -1,11 +1,13 @@
 CC  = gcc
 CXX = g++
+SDL3DIR ?= ../../LIBs/LIB-SDL3
 
 PACKAGE  = ceferino
 VERSION  = 1.0.0-os2
 DATADIR  = data
 
-CXXFLAGS = -I/@unixroot/usr/include/SDL2 \
+CXXFLAGS = -mstackrealign -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/image/include \
+           -I$(SDL3DIR)/addons/mixer/include \
            -I/@unixroot/usr/include \
            -I. \
            -Isrc \
@@ -17,7 +19,8 @@ CXXFLAGS = -I/@unixroot/usr/include/SDL2 \
            -O2 -Wall -Wno-write-strings
 
 LDFLAGS  = -Zhigh-mem -Zmap -Zomf
-LIBS     = -lSDL2 -lSDL2_image -lSDL2_mixer -lm
+LIBS     = $(SDL3DIR)/addons/out/sdl3img.a $(SDL3DIR)/addons/out/sdl3mix.a \
+           $(SDL3DIR)/package/out/sdl3.a -lm
 
 SRCS = \
 	src/actor.cc \
@@ -46,11 +49,12 @@ SRCS = \
 	src/pelota.cc \
 	src/procesos.cc \
 	src/sdl2_compat.cc \
+	src/sdl3_mixer_compat.c \
 	src/simple_sprite.cc \
 	src/tiro.cc \
 	src/utils.cc
 
-OBJS = $(SRCS:.cc=.obj)
+OBJS = $(patsubst %.c,%.obj,$(patsubst %.cc,%.obj,$(SRCS)))
 
 TARGET  = ceferino.exe
 TARGET2 = ceferinoeditor.exe
@@ -59,7 +63,10 @@ TARGET3 = ceferinosetup.exe
 OBJS2 = src/main_ed.obj src/grafico.obj src/utils.obj src/sdl2_compat.obj
 OBJS3 = src/main_op.obj src/sdl2_compat.obj
 
-all: $(TARGET) $(TARGET2) $(TARGET3)
+all: $(TARGET) $(TARGET2) $(TARGET3) dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3img.dll $(SDL3DIR)/addons/sdl3mix.dll .
 
 $(TARGET): $(OBJS) src/ceferino.def
 	$(CXX) $(LDFLAGS) -o $@ $(OBJS) $(LIBS) src/ceferino.def
@@ -69,6 +76,9 @@ $(TARGET2): $(OBJS2) src/ceferinoeditor.def
 
 $(TARGET3): $(OBJS3) src/ceferinosetup.def
 	$(CXX) $(LDFLAGS) -o $@ $(OBJS3) $(LIBS) src/ceferinosetup.def
+
+%.obj: %.c
+	$(CC) -O2 -Wall -mstackrealign -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include -c $< -o $@
 
 %.obj: %.cc
 	$(CXX) $(CXXFLAGS) -c $< -o $@

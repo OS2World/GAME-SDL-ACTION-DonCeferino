@@ -22,8 +22,12 @@
  * 
  */
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <string.h>
 #include "final.h"
 #include "mundo.h"
@@ -40,9 +44,9 @@ final :: final(void)
 final :: ~final(void)
 {
 	for (int i=0; i<6; i++)
-		SDL_FreeSurface(imas[i]);
+		SDL_DestroySurface(imas[i]);
 
-	SDL_FreeSurface(fondo);
+	SDL_DestroySurface(fondo);
 	imprimir_ok();
 }
 
@@ -106,7 +110,7 @@ int final :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_screen
 
 	imprimir_etapa(etapa);
 
-	fondo = SDL_ConvertSurface(screen, screen->format, 0);
+	fondo = SDL_ConvertSurface(screen, screen->format);
 	return 0;
 }
 
@@ -116,7 +120,7 @@ int final :: iniciar(class mundo *_pmundo, int _modo_video, SDL_Surface *_screen
  */
 void final :: actualizar(void)
 {
-	const Uint8 *tecla;
+	const bool *tecla;
 
 	tecla = SDL_GetKeyboardState(NULL);
 

@@ -23,8 +23,12 @@
  */
 
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <string.h>
 #include <stdlib.h>
 #include "grafico.h"
@@ -34,7 +38,7 @@
 
 grafico :: ~grafico()
 {
-	SDL_FreeSurface(ima);	
+	SDL_DestroySurface(ima);	
 }
 
 /*!
@@ -188,19 +192,19 @@ void grafico :: imprimir(int indice, SDL_Surface *destino, SDL_Rect *rect, int x
 	r.y=rect->y;
 	r.h=rect->h;
 	r.w=1;
-	SDL_FillRect(destino , &r, 255);
+	SDL_FillSurfaceRect(destino , &r, 255);
 
 	r.x=rect->x+rect->w-1;
-	SDL_FillRect(destino, &r, 255);
+	SDL_FillSurfaceRect(destino, &r, 255);
 
 	r.x=rect->x;
 	r.y=rect->y;
 	r.h=1;
 	r.w=rect->w;
-	SDL_FillRect(destino, &r, 255);
+	SDL_FillSurfaceRect(destino, &r, 255);
 
 	r.y=rect->y+rect->h-1;
-	SDL_FillRect(destino, &r, 255);
+	SDL_FillSurfaceRect(destino, &r, 255);
 	*/
 
 }

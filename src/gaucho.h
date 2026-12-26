@@ -41,7 +41,7 @@ class gaucho : public actor
 		int animaciones[12][10];
 		
 	private:
-		const Uint8 *tecla;
+		const bool *tecla;
 		int paso;
 		int cont_delay;
 		int max_tiros;

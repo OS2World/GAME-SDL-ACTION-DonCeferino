@@ -63,7 +63,7 @@ void audio :: iniciar(int _hab_sonido, int _hab_musica)
 
 		Mix_Init(MIX_INIT_MOD | MIX_INIT_OGG);
 
-		if (SDL_InitSubSystem( SDL_INIT_AUDIO) == -1 ||\
+		if (!SDL_InitSubSystem( SDL_INIT_AUDIO) ||\
 				Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 4096) < 0)
 		{
 			imprimir_error();

@@ -12,17 +12,13 @@ void Ceferino_Flip(SDL_Surface *screen)
 {
     SDL_UpdateTexture(g_screen_texture, NULL, screen->pixels, screen->pitch);
     SDL_RenderClear(g_renderer);
-    SDL_RenderCopy(g_renderer, g_screen_texture, NULL, NULL);
+    SDL_RenderTexture(g_renderer, g_screen_texture, NULL, NULL);
     SDL_RenderPresent(g_renderer);
 }
 
 void Ceferino_ToggleFullscreen(void)
 {
-    Uint32 flags = SDL_GetWindowFlags(g_window);
-    if (flags & (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP))
-        SDL_SetWindowFullscreen(g_window, 0);
-    else
-        SDL_SetWindowFullscreen(g_window, SDL_WINDOW_FULLSCREEN_DESKTOP);
+    SDL_SetWindowFullscreen(g_window, !(SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN));
 }
 
 static void mkdirp(const char *path)

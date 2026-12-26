@@ -74,7 +74,7 @@ void fuente2 :: guardar_rect (int i, int x, int y, int w, int h)
 
 bool fuente2 :: es_pixel_opaco (SDL_Surface * ima, int fila, int col)
 {
-	int bpp = ima->format->BytesPerPixel;
+	int bpp = SDL_BYTESPERPIXEL(ima->format);
 	Uint8 r, g, b, a;
 	Uint8 * p; 
 	Uint32 color = 0;
@@ -108,7 +108,7 @@ bool fuente2 :: es_pixel_opaco (SDL_Surface * ima, int fila, int col)
 			break;
 	}
 
-	SDL_GetRGBA (color, ima->format, &r, &g, &b, &a);
+	SDL_GetRGBA(color, SDL_GetPixelFormatDetails(ima->format), SDL_GetSurfacePalette(ima), &r, &g, &b, &a);
 
 	if (r == KEY_R && g == KEY_G && b == KEY_B && a == KEY_A)
 		return false;
@@ -166,7 +166,7 @@ void fuente2 :: cargar_identificar_recs (void)
 
 fuente2 :: ~fuente2 ()
 {
-	SDL_FreeSurface (ima);
+	SDL_DestroySurface (ima);
 }
 
 

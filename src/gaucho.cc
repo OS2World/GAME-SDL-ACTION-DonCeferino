@@ -80,32 +80,32 @@ int gaucho :: iniciar(class juego *_juego, grafico *_graficos, int _x, int _y)
 
 bool gaucho :: slash(void)
 {
-    return tecla[K(SDLK_1)] or tecla[K(SDLK_3)] or tecla[K(SDLK_z)] or tecla[K(SDLK_c)];
+    return tecla[K(SDLK_1)] or tecla[K(SDLK_3)] or tecla[K(SDLK_Z)] or tecla[K(SDLK_C)];
 }
 
 bool gaucho :: left(void)
 {
-    return tecla[K(SDLK_LEFT)] or tecla[K(SDLK_h)] or tecla[K(SDLK_a)];
+    return tecla[K(SDLK_LEFT)] or tecla[K(SDLK_H)] or tecla[K(SDLK_A)];
 }
 
 bool gaucho :: right(void)
 {
-    return tecla[K(SDLK_RIGHT)] or tecla[K(SDLK_l)] or tecla[K(SDLK_d)];
+    return tecla[K(SDLK_RIGHT)] or tecla[K(SDLK_L)] or tecla[K(SDLK_D)];
 }
 
 bool gaucho :: shot(void)
 {
-    return tecla[K(SDLK_x)] or tecla[K(SDLK_2)];
+    return tecla[K(SDLK_X)] or tecla[K(SDLK_2)];
 }
 
 bool gaucho :: up(void)
 {
-    return tecla[K(SDLK_UP)] or tecla[K(SDLK_k)] or tecla[K(SDLK_w)];
+    return tecla[K(SDLK_UP)] or tecla[K(SDLK_K)] or tecla[K(SDLK_W)];
 }
 
 bool gaucho :: down(void)
 {
-    return tecla[K(SDLK_DOWN)] or tecla[K(SDLK_j)] or tecla[K(SDLK_s)];
+    return tecla[K(SDLK_DOWN)] or tecla[K(SDLK_J)] or tecla[K(SDLK_S)];
 }
 
 /*!
@@ -121,7 +121,7 @@ void gaucho :: actualizar(void)
 			parado();
 
 			/* Cheat */
-			if (tecla[K(SDLK_b)] && tecla[K(SDLK_o)]) // (bo)om
+			if (tecla[K(SDLK_B)] && tecla[K(SDLK_O)]) // (bo)om
 			{
 				reiniciar_animacion();
 				estado=BOMBA;

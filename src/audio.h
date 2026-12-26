@@ -25,8 +25,12 @@
 #ifndef _AUDIO_H
 #define _AUDIO_H
 
-#include <SDL2/SDL_mixer.h>
-#include <SDL2/SDL.h>
+#include "sdl3_mixer_compat.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 /*!
  * \brief Subsistema de audio

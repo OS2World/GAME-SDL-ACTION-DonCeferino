@@ -24,7 +24,11 @@
 #ifndef _NIVEL_H
 #define _NIVEL_H
 
-#include <SDL2/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "grafico.h"
 #include "juego.h"
 

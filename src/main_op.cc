@@ -23,13 +23,19 @@
  */
 
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_image.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "main_op.h"
 #include "sdl2_compat.h"
+#include "sdl3_window_compat.h"
+#include "sdl3_render_compat.h"
 
 
 /*!
@@ -77,9 +83,9 @@ int main (int argc, char * argv [])
 		}
 	}
 
-	SDL_FreeSurface(screen);
-	SDL_FreeSurface(fondo);
-	SDL_FreeSurface(items);
+	SDL_DestroySurface(screen);
+	SDL_DestroySurface(fondo);
+	SDL_DestroySurface(items);
 	SDL_DestroyTexture(g_screen_texture);
 	SDL_DestroyRenderer(g_renderer);
 	SDL_DestroyWindow(g_window);
@@ -96,35 +102,30 @@ int main (int argc, char * argv [])
  */
 int iniciar(SDL_Surface **screen, SDL_Surface **fondo, SDL_Surface **items)
 {
-	if (SDL_Init(SDL_INIT_VIDEO))
+	if (!SDL_Init(SDL_INIT_VIDEO))
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	g_window = SDL_CreateWindow(
-		"Menu de Opciones - Don Ceferino Hazana",
-		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-		320, 240, SDL_WINDOW_RESIZABLE);
+	g_window = CompatCreateWindow("Menu de Opciones - Don Ceferino Hazana",
+		320, 240, 0, SDL_WINDOW_RESIZABLE);
 	if (!g_window)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	g_renderer = SDL_CreateRenderer(g_window, -1, SDL_RENDERER_ACCELERATED);
-	if (!g_renderer)
-		g_renderer = SDL_CreateRenderer(g_window, -1, 0);
+	g_renderer = CompatCreateRenderer(g_window);
 	if (!g_renderer)
 	{
 		printf("error: %s\n", SDL_GetError());
 		return 1;
 	}
 
-	SDL_RenderSetLogicalSize(g_renderer, 320, 240);
+	SDL_SetRenderLogicalPresentation(g_renderer, 320, 240, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
-	*screen = SDL_CreateRGBSurface(0, 320, 240, 32,
-		0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000);
+	*screen = SDL_CreateSurface(320, 240, SDL_PIXELFORMAT_ARGB8888);
 	if (!*screen)
 	{
 		printf("error: %s\n", SDL_GetError());
@@ -133,6 +134,7 @@ int iniciar(SDL_Surface **screen, SDL_Surface **fondo, SDL_Surface **items)
 
 	g_screen_texture = SDL_CreateTexture(g_renderer, SDL_PIXELFORMAT_ARGB8888,
 		SDL_TEXTUREACCESS_STREAMING, 320, 240);
+	SDL_SetTextureBlendMode(g_screen_texture, SDL_BLENDMODE_NONE);
 	if (!g_screen_texture)
 	{
 		printf("error: %s\n", SDL_GetError());
@@ -153,7 +155,7 @@ int iniciar(SDL_Surface **screen, SDL_Surface **fondo, SDL_Surface **items)
 		return 1;
 	}
 
-	SDL_ShowCursor(SDL_DISABLE);
+	SDL_HideCursor();
 	return 0;
 }
 
@@ -166,7 +168,7 @@ int iniciar(SDL_Surface **screen, SDL_Surface **fondo, SDL_Surface **items)
  */
 int actualizar(struct opciones *opciones, int *salir)
 {
-	const Uint8 *tecla;
+	const bool *tecla;
 	int opcion_anterior = opciones->opcion_seleccionada;
 	int opcion = opciones->opcion_seleccionada;
 	int destino = opciones->opcion_seleccionada*30 +40;
@@ -421,12 +423,12 @@ int procesar_eventos(void)
 	{
 		switch (evento.type)
 		{
-			case SDL_QUIT:
+			case SDL_EVENT_QUIT:
 				return 1;
 				break;
 					
-			case SDL_KEYDOWN:
-				if (evento.key.keysym.sym == SDLK_q)
+			case SDL_EVENT_KEY_DOWN:
+				if (evento.key.key == SDLK_Q)
 					return 1;
 				break;
 		}
