@@ -1,5 +1,10 @@
 # Don Ceferino Hazaña
 
+## 0.97.8r4 (SDL3)
+
+* **Ctrl+X** quits the game.
+* **Alt+Enter** switches between full screen and window.
+
 ## 0.97.8 Release 3 (SDL3)
 
 * This version uses SDL 3 instead of SDL 2. The DLLs it needs are in the release zip; the
