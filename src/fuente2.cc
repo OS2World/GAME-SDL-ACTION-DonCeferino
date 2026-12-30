@@ -28,6 +28,7 @@
 #include <stdlib.h>
 #include "int.h"
 #include "utils.h"
+#include "sdl2_compat.h"
 
 
 
@@ -234,6 +235,9 @@ int fuente2 :: imprimir_letra (SDL_Surface * destino, char letra, int x, int y, 
 
 	src = obtener_referencia (letra, transparente);
 	SDL_BlitSurface (ima, & src, destino, & dst);
+	dst.w = src.w;
+	dst.h = src.h;
+	ceferino_clip_rect (& dst, destino);
 
 	if (rect)
 		(*rect) = dst;

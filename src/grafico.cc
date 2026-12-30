@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include "grafico.h"
 #include "utils.h"
+#include "sdl2_compat.h"
 #include "int.h"
 
 
@@ -141,6 +142,7 @@ void grafico :: imprimir(int indice, SDL_Surface *destino, SDL_Rect *rect, int x
 		rect->w=w;
 		rect->h=h;
 		SDL_BlitSurface(ima,&captura,destino,rect);
+		ceferino_clip_rect(rect, destino);
 	}
 	else
 	{
